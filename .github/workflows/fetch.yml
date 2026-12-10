@@ -1,0 +1,25 @@
+name: fetch-crl
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download CRL and intermediate cert
+        run: |
+          set -x
+          curl -fsSL -o gdig2s1-72078.crl http://crl.godaddy.com/gdig2s1-72078.crl
+          curl -fsSL -o gdig2.crt http://certificates.godaddy.com/repository/gdig2.crt
+          curl -fsSL -o gdroot-g2.crl http://crl.godaddy.com/gdroot-g2.crl
+          ls -l
+          file gdig2s1-72078.crl
+      - name: Commit files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add GoDaddy CRL and intermediate cert" || echo "nothing to commit"
+          git push
